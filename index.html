@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#121417" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Mon Garage</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #121417; --bg-elevated: #1C1F26; --bg-card: #21252E; --bg-input: #171A20;
+      --border: #2D3340; --text: #F1F5F9; --text-muted: #94A3B8;
+      --accent: #2979FF; --accent-soft: rgba(41, 121, 255, 0.16);
+      --green: #10B981; --green-soft: rgba(16, 185, 129, 0.16);
+      --orange: #F59E0B; --orange-soft: rgba(245, 158, 11, 0.16);
+      --red: #EF4444; --red-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35); --radius: 16px; --nav-h: 68px;
+    }
+    body.light {
+      --bg: #F1F5F9; --bg-elevated: #FFFFFF; --bg-card: #FFFFFF; --bg-input: #F8FAFC;
+      --border: #E2E8F0; --text: #0F172A; --text-muted: #64748B;
+      --accent: #2563EB; --accent-soft: rgba(37, 99, 235, 0.12);
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 15px; color: var(--text); }
+    .app-header {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+    }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-card); display: grid; place-items: center; cursor: pointer; color: var(--text);
+    }
+    main { padding: 14px 14px calc(var(--nav-h) + 28px); max-width: 820px; margin: 0 auto; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      height: var(--nav-h); background: var(--bg-elevated); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item {
+      border: none; background: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px 2px;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-item svg { width: 22px; height: 22px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .section-title {
+      font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--text-muted); margin: 18px 2px 10px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .quick-btn {
+      display: flex; align-items: center; gap: 10px; padding: 13px 12px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--bg-card); font-weight: 600;
+      font-size: 14px; cursor: pointer; text-align: left;
+    }
+    .quick-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .quick-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-card); font-weight: 600; cursor: pointer; font-size: 14px; min-height: 44px;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-danger { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .btn-sm { padding: 8px 12px; font-size: 13px; min-height: 36px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+    .kpi-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 800; }
+    .vehicle-card { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+    .vehicle-thumb {
+      width: 78px; height: 64px; border-radius: 12px; background: var(--bg-input);
+      border: 1px solid var(--border); flex-shrink: 0; display: grid; place-items: center;
+      color: var(--text-muted); overflow: hidden;
+    }
+    .vehicle-thumb img, .vehicle-hero img { width: 100%; height: 100%; object-fit: cover; }
+    .vehicle-hero {
+      width: 100%; height: 190px; border-radius: 14px; background: var(--bg-input);
+      border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; margin-bottom: 12px;
+    }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-orange { background: var(--orange-soft); color: var(--orange); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-muted { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border); }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot-green { background: var(--green); } .dot-orange { background: var(--orange); } .dot-red { background: var(--red); }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text-muted); }
+    .form-control { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-input); outline: none; }
+    .form-control:focus { border-color: var(--accent); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-input); font-size: 13px; cursor: pointer; user-select: none; }
+    .chip.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .tabs-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .tab-pill { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .tab-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.7); display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+      background: var(--bg-elevated); border-radius: 20px 20px 0 0; border-top: 1px solid var(--border);
+      padding: 16px 16px 28px; animation: slideUp 0.18s ease-out;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-sheet { border-radius: 20px; border: 1px solid var(--border); max-height: 88vh; }
+    }
+    @keyframes slideUp { from { transform: translateY(25px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .modal-title { font-size: 17px; font-weight: 700; margin: 0; }
+    .attach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .attach-item { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-input); height: 92px; display: grid; place-items: center; cursor: pointer; }
+    .attach-item img { width: 100%; height: 100%; object-fit: cover; }
+    .attach-del { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(0,0,0,0.72); color: #fff; font-weight: 700; cursor: pointer; display: grid; place-items: center; font-size: 13px; }
+    .lightbox { position: fixed; inset: 0; z-index: 90; background: #000; display: none; flex-direction: column; }
+    .lightbox.open { display: flex; }
+    .lightbox-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(20,20,25,0.9); color: #fff; z-index: 2; }
+    .lightbox-stage { flex: 1; overflow: hidden; display: grid; place-items: center; position: relative; touch-action: none; }
+    .lightbox-stage img { max-width: 100%; max-height: 100%; transition: transform 0.08s linear; transform-origin: center center; user-select: none; }
+    .toast {
+      position: fixed; bottom: calc(var(--nav-h) + 14px); left: 50%; transform: translateX(-50%);
+      background: #0F172A; color: #fff; border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      z-index: 100; display: none; box-shadow: var(--shadow); max-width: 90%; text-align: center;
+    }
+    .toast.show { display: block; }
+    .demo-banner {
+      background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px;
+    }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); }
+    .chart-box { width: 100%; overflow-x: auto; }
+    .legend-list { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 10px; }
+    .legend-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .legend-color { width: 11px; height: 11px; border-radius: 3px; display: inline-block; margin-right: 7px; }
+    .bar-track { height: 10px; background: var(--bg-input); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+          <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
+        </svg>
+      </div>
+      <span id="header-title">Mon Garage</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-install-pwa" style="display:none" title="Installer l'application">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openSettingsView()" title="Paramètres et Sauvegardes">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app-main"></main>
+
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button class="nav-item" data-tab="vehicles" onclick="switchTab('vehicles')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+      <span>Véhicules</span>
+    </button>
+    <button class="nav-item" data-tab="interventions" onclick="switchTab('interventions')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <span>Interventions</span>
+    </button>
+    <button class="nav-item" data-tab="reminders" onclick="switchTab('reminders')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Rappels</span>
+    </button>
+    <button class="nav-item" data-tab="stats" onclick="switchTab('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Statistiques</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet" id="modal-sheet"></div>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-top">
+      <span id="lightbox-title" style="font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:55%;">Justificatif</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn btn-sm" id="lb-zoom-out" onclick="lbZoom(-0.4)">-</button>
+        <button class="btn btn-sm" id="lb-zoom-reset" onclick="lbReset()">100%</button>
+        <button class="btn btn-sm" id="lb-zoom-in" onclick="lbZoom(0.4)">+</button>
+        <button class="btn btn-sm btn-danger" onclick="closeLightbox()">Fermer</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_CATEGORIES = [
+  'Vidange moteur', 'Filtre à huile', 'Filtre à air', 'Filtre à carburant',
+  'Filtre habitacle', 'Courroie de distribution', 'Chaîne de distribution',
+  'Courroie d’accessoires', 'Plaquettes de frein', 'Disques de frein',
+  'Liquide de frein', 'Liquide de refroidissement', 'Pneumatiques',
+  'Géométrie et parallélisme', 'Batterie', 'Climatisation', 'Bougies',
+  'Amortisseurs', 'Embrayage', 'Boîte de vitesses', 'AdBlue',
+  'Contrôle technique', 'Réparation mécanique', 'Carrosserie', 'Autre'
+];
+const CHART_COLORS = ['#2979FF','#10B981','#F59E0B','#EF4444','#8B5CF6','#06B6D4','#EC4899','#84CC16','#F97316','#6366F1'];
+
+const state = {
+  tab: 'home', selectedVehicleId: null, vehicleSubTab: 'history', showArchivedVehicles: false,
+  statsPeriod: 'year', statsStart: '', statsEnd: '', statsVehicleId: 'all',
+  filters: { vehicleId: 'all', year: 'all', category: 'all', performer: 'all', search: '' },
+  vehicles: [], interventions: [], mileages: [], reminders: [], attachments: [], categories: [],
+  settings: { theme: 'dark', notify30: true, notify7: true, notify0: true, notifyKm: true, notifHistory: {} }
+};
+
+function uid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+function esc(s) { return s == null ? '' : String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function parseISO(iso) { if (!iso) return null; const p = iso.split('-').map(Number); return (p.length===3 && !p.some(isNaN)) ? new Date(p[0], p[1]-1, p[2]) : null; }
+function toISO(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function formatDateFR(iso) { if (!iso) return '—'; const [y,m,d] = iso.split('-'); return d ? `${d}/${m}/${y}` : iso; }
+function addMonthsISO(iso, m) { const d = parseISO(iso); if (!d || !m) return ''; const od = d.getDate(); d.setMonth(d.getMonth()+Number(m)); if (d.getDate()!==od) d.setDate(0); return toISO(d); }
+function addDaysISO(iso, days) { const d = parseISO(iso); if (!d) return ''; d.setDate(d.getDate()+Number(days)); return toISO(d); }
+function diffDaysISO(a, b) { const da = parseISO(a), db = parseISO(b); return (!da || !db) ? 0 : Math.round((db.getTime()-da.getTime())/86400000); }
+function fmtMoney(n) { return (Number(n)||0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+function fmtKm(n) { return (n === null || n === undefined || n === '') ? '—' : Number(n).toLocaleString('fr-FR') + ' km'; }
+function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
+
+const DB_NAME = 'MonGarageDB', DB_VER = 1;
+const STORES = ['vehicles', 'interventions', 'mileages', 'reminders', 'attachments', 'categories', 'settings'];
+let dbInstance = null;
+
+function openDB() {
+  if (dbInstance) return Promise.resolve(dbInstance);
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      STORES.forEach(s => { if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: s === 'settings' ? 'key' : 'id' }); });
+    };
+    req.onsuccess = () => { dbInstance = req.result; res(dbInstance); };
+    req.onerror = () => rej(req.error);
+  });
+}
+async function dbGetAll(s) {
+  const db = await openDB();
+  return new Promise((res, rej) => { const r = db.transaction(s, 'readonly').objectStore(s).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+}
+async function dbPut(s, item) {
+  const db = await openDB();
+  return new Promise((res, rej) => { const tx = db.transaction(s, 'readwrite'); tx.objectStore(s).put(item); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+}
+async function dbDelete(s, key) {
+  const db = await openDB();
+  return new Promise((res, rej) => { const tx = db.transaction(s, 'readwrite'); tx.objectStore(s).delete(key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+}
+async function dbClearAll() {
+  const db = await openDB();
+  return new Promise((res, rej) => { const tx = db.transaction(STORES, 'readwrite'); STORES.forEach(s => tx.objectStore(s).clear()); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+}
+
+async function loadState() {
+  const [vehicles, interventions, mileages, reminders, attachments, categories, settingsArr] = await Promise.all(STORES.map(dbGetAll));
+  const map = {}; settingsArr.forEach(s => map[s.key] = s.value);
+  if (!map.initialized) { await seedInitialData(); return loadState(); }
+  state.vehicles = vehicles; state.interventions = interventions; state.mileages = mileages;
+  state.reminders = reminders; state.attachments = attachments;
+  state.categories = categories.sort((a,b) => a.isDefault===b.isDefault ? a.name.localeCompare(b.name,'fr') : a.isDefault ? -1 : 1);
+  state.settings = {
+    theme: map.theme || 'dark', notify30: map.notify30 !== false, notify7: map.notify7 !== false,
+    notify0: map.notify0 !== false, notifyKm: map.notifyKm !== false, notifHistory: map.notifHistory || {}
+  };
+  applyTheme();
+}
+async function saveSetting(k, v) { await dbPut('settings', { key: k, value: v }); state.settings[k] = v; }
+
+async function seedInitialData() {
+  for (const name of DEFAULT_CATEGORIES) await dbPut('categories', { id: 'cat-' + uid(), name, isDefault: true });
+  const vId = 'demo-3008', today = todayISO(), d180 = addDaysISO(today, -180), d90 = addDaysISO(today, -90), d350 = addDaysISO(today, -350), d400 = addDaysISO(today, -400);
+  await dbPut('vehicles', {
+    id: vId, nickname: '3008 Familiale (DÉMO)', brand: 'Peugeot', model: '3008 Phase 1', year: 2015,
+    engine: '1.6 BlueHDi 120 ch', fuel: 'Diesel', plate: 'DT-308-MG', mileage: 148200,
+    purchaseDate: '2020-06-15', purchasePrice: 11800, photo: '', lastCtDate: d350,
+    nextCtDate: addDaysISO(today, 380), insuranceDate: addDaysISO(today, 95),
+    notes: 'Véhicule de démonstration Peugeot 3008 Phase 1 (2015). Supprimable en 1 clic dans Paramètres.',
+    archived: false, isDemo: true, createdAt: Date.now()
+  });
+  await dbPut('mileages', { id: 'demo-m1', vehicleId: vId, date: d400, km: 132000, isDemo: true });
+  await dbPut('mileages', { id: 'demo-m2', vehicleId: vId, date: d180, km: 140500, isDemo: true });
+  await dbPut('mileages', { id: 'demo-m3', vehicleId: vId, date: today, km: 148200, isDemo: true });
+  await dbPut('interventions', {
+    id: 'demo-i1', vehicleId: vId, date: d350, km: 134100,
+    categories: ['Vidange moteur', 'Filtre à huile', 'Filtre à air', 'Contrôle technique'],
+    description: 'Révision annuelle complète + contrôle technique', totalAmount: 315,
+    garage: 'Garage du Centre', performer: 'pro', partsPrice: 145, laborPrice: 170, comments: 'RAS au CT.', isDemo: true, createdAt: Date.now()-3000
+  });
+  await dbPut('interventions', {
+    id: 'demo-i2', vehicleId: vId, date: d180, km: 140500,
+    categories: ['Plaquettes de frein', 'Liquide de frein'],
+    description: 'Plaquettes avant + purge liquide de frein', totalAmount: 142.50,
+    garage: '', performer: 'self', partsPrice: 142.50, laborPrice: 0, comments: 'Fait maison.', isDemo: true, createdAt: Date.now()-2000
+  });
+  await dbPut('interventions', {
+    id: 'demo-i3', vehicleId: vId, date: d90, km: 144800,
+    categories: ['Pneumatiques', 'Géométrie et parallélisme'],
+    description: '2 pneus avant Michelin + géométrie', totalAmount: 298,
+    garage: 'Euromaster', performer: 'pro', partsPrice: 230, laborPrice: 68, comments: '', isDemo: true, createdAt: Date.now()-1000
+  });
+  await dbPut('reminders', {
+    id: 'demo-r1', vehicleId: vId, name: 'Vidange moteur + filtre à huile', categories: ['Vidange moteur', 'Filtre à huile'],
+    mode: 'both', lastDate: d350, lastKm: 134100, intervalKm: 15000, intervalMonths: 12,
+    nextDate: addMonthsISO(d350, 12), nextKm: 149100, alertDays: 30, alertKm: 1500, notify30: true, notify7: true, notify0: true, notifyKm: true, isDemo: true
+  });
+  await dbPut('reminders', {
+    id: 'demo-r2', vehicleId: vId, name: 'Appoint AdBlue', categories: ['AdBlue'],
+    mode: 'km', lastDate: d180, lastKm: 138000, intervalKm: 10000, intervalMonths: null,
+    nextDate: '', nextKm: 148000, alertDays: 30, alertKm: 1000, notify30: true, notify7: true, notify0: true, notifyKm: true, isDemo: true
+  });
+  await dbPut('reminders', {
+    id: 'demo-r3', vehicleId: vId, name: 'Courroie de distribution', categories: ['Courroie de distribution'],
+    mode: 'both', lastDate: '2022-05-10', lastKm: 105000, intervalKm: 120000, intervalMonths: 72,
+    nextDate: '2028-05-10', nextKm: 225000, alertDays: 60, alertKm: 5000, notify30: true, notify7: true, notify0: true, notifyKm: true, isDemo: true
+  });
+  for (const [k,v] of [['theme','dark'],['notify30',true],['notify7',true],['notify0',true],['notifyKm',true],['notifHistory',{}],['initialized',true]]) await dbPut('settings', { key: k, value: v });
+}
+
+async function removeDemoData() {
+  for (const v of state.vehicles.filter(x => x.isDemo)) await dbDelete('vehicles', v.id);
+  for (const i of state.interventions.filter(x => x.isDemo)) await dbDelete('interventions', i.id);
+  for (const m of state.mileages.filter(x => x.isDemo)) await dbDelete('mileages', m.id);
+  for (const r of state.reminders.filter(x => x.isDemo)) await dbDelete('reminders', r.id);
+  for (const a of state.attachments.filter(x => x.isDemo)) await dbDelete('attachments', a.id);
+  await loadState(); showToast('Données de démonstration supprimées.'); render();
+}
+
+function evaluateReminder(rem, vehicle) {
+  const today = todayISO(), km = Number(vehicle?.mileage || 0);
+  let dateStatus = 'green', kmStatus = 'green', daysLeft = null, kmLeft = null;
+  if (rem.mode === 'date' || rem.mode === 'both') {
+    const td = rem.nextDate || addMonthsISO(rem.lastDate, rem.intervalMonths);
+    if (td) { daysLeft = diffDaysISO(today, td); if (daysLeft < 0) dateStatus = 'red'; else if (daysLeft <= Number(rem.alertDays || 30)) dateStatus = 'orange'; }
+  }
+  if (rem.mode === 'km' || rem.mode === 'both') {
+    const tk = (rem.nextKm !== '' && rem.nextKm != null) ? Number(rem.nextKm) : (Number(rem.lastKm || 0) + Number(rem.intervalKm || 0));
+    if (tk > 0) { kmLeft = tk - km; if (kmLeft <= 0) kmStatus = 'red'; else if (kmLeft <= Number(rem.alertKm || 1000)) kmStatus = 'orange'; }
+  }
+  const rank = { green: 0, orange: 1, red: 2 };
+  return { status: rank[dateStatus] >= rank[kmStatus] ? dateStatus : kmStatus, daysLeft, kmLeft };
+}
+function getVehicleStatus(v) {
+  const rank = { green: 0, orange: 1, red: 2 }; let w = 'green';
+  state.reminders.filter(r => r.vehicleId === v.id).forEach(r => { const s = evaluateReminder(r, v).status; if (rank[s] > rank[w]) w = s; });
+  if (v.nextCtDate) { const d = diffDaysISO(todayISO(), v.nextCtDate); if (d < 0) w = 'red'; else if (d <= 30 && rank[w] < 1) w = 'orange'; }
+  return w;
+}
+function getMileageStats(vehicleId) {
+  const entries = state.mileages.filter(m => m.vehicleId === vehicleId).sort((a,b) => a.date.localeCompare(b.date) || a.km - b.km);
+  if (entries.length < 2) return { entries, hasAvg: false, monthlyAvg: 0, yearlyAvg: 0, dailyAvg: 0 };
+  const days = diffDaysISO(entries[0].date, entries[entries.length-1].date), dKm = entries[entries.length-1].km - entries[0].km;
+  if (days < 1 || dKm < 0) return { entries, hasAvg: false, monthlyAvg: 0, yearlyAvg: 0, dailyAvg: 0 };
+  const dailyAvg = dKm / days;
+  return { entries, hasAvg: true, dailyAvg, monthlyAvg: Math.round(dailyAvg * 30.4375), yearlyAvg: Math.round(dailyAvg * 365.25) };
+}
+function estimateKmReminderDate(rem, vehicle) {
+  if (rem.mode === 'date') return null;
+  const tk = Number(rem.nextKm || (Number(rem.lastKm||0) + Number(rem.intervalKm||0))), left = tk - Number(vehicle.mileage||0);
+  if (left <= 0) return null;
+  const ms = getMileageStats(vehicle.id);
+  return (ms.hasAvg && ms.dailyAvg > 0) ? addDaysISO(todayISO(), Math.round(left / ms.dailyAvg)) : null;
+}
+
+async function checkAndSendNotifications() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const today = todayISO(), hist = { ...(state.settings.notifHistory || {}) }; let changed = false;
+  for (const rem of state.reminders) {
+    const v = state.vehicles.find(x => x.id === rem.vehicleId && !x.archived); if (!v) continue;
+    const ev = evaluateReminder(rem, v); let key = null, body = '';
+    if (ev.daysLeft !== null) {
+      if (ev.daysLeft <= 0 && state.settings.notify0) { key = `${rem.id}-d0-${today}`; body = `${v.brand} ${v.model} : ${rem.name} à échéance !`; }
+      else if (ev.daysLeft > 0 && ev.daysLeft <= 7 && state.settings.notify7) { key = `${rem.id}-d7-${today}`; body = `${v.brand} ${v.model} : ${rem.name} dans ${ev.daysLeft} j.`; }
+      else if (ev.daysLeft > 7 && ev.daysLeft <= 30 && state.settings.notify30) { key = `${rem.id}-d30-${today}`; body = `${v.brand} ${v.model} : ${rem.name} dans ${ev.daysLeft} j.`; }
+    }
+    if (!key && ev.kmLeft !== null && state.settings.notifyKm && ev.kmLeft <= Number(rem.alertKm || 1000)) {
+      key = `${rem.id}-km-${v.mileage}`; body = ev.kmLeft <= 0 ? `${v.brand} ${v.model} : seuil km dépassé (${rem.name})` : `${v.brand} ${v.model} : plus que ${fmtKm(ev.kmLeft)} avant ${rem.name}`;
+    }
+    if (key && !hist[key]) {
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) { const reg = await navigator.serviceWorker.ready; await reg.showNotification('Mon Garage', { body, icon: './icon.svg', tag: rem.id }); }
+        else new Notification('Mon Garage', { body, icon: './icon.svg' });
+        hist[key] = true; changed = true;
+      } catch (e) {}
+    }
+  }
+  if (changed) await saveSetting('notifHistory', hist);
+}
+
+function exportReminderICS(remId) {
+  const rem = state.reminders.find(r => r.id === remId); if (!rem) return;
+  const v = state.vehicles.find(x => x.id === rem.vehicleId);
+  const td = rem.nextDate || addMonthsISO(rem.lastDate, rem.intervalMonths) || estimateKmReminderDate(rem, v);
+  if (!td) { showToast('Aucune date calculable.'); return; }
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mon Garage//FR','BEGIN:VEVENT',`UID:${rem.id}@mongarage`,`DTSTART;VALUE=DATE:${td.replace(/-/g,'')}`,`SUMMARY:Entretien ${v?v.brand+' '+v.model:''} - ${rem.name}`,'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY','DESCRIPTION:Rappel entretien','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  downloadFile(ics, `rappel-${rem.id}.ics`, 'text/calendar;charset=utf-8');
+  showToast('Événement .ics téléchargé.');
+}
+
+function compressImageFile(file, maxSize = 1500, quality = 0.78) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width: w, height: h } = img;
+        if (w > maxSize || h > maxSize) { if (w >= h) { h = Math.round(h*maxSize/w); w = maxSize; } else { w = Math.round(w*maxSize/h); h = maxSize; } }
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        res(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = rej; img.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+function readFileAsDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+function downloadFile(content, filename, mime) {
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+
+function toPdfWinAnsi(str) {
+  const map = {'€':'\\200','é':'\\351','è':'\\350','ê':'\\352','ë':'\\353','à':'\\340','â':'\\342','ä':'\\344','î':'\\356','ï':'\\357','ô':'\\364','ö':'\\366','ù':'\\371','û':'\\373','ü':'\\374','ç':'\\347','É':'\\311','È':'\\310','Ê':'\\312','À':'\\300','Â':'\\302','Ô':'\\324','Ù':'\\331','Ç':'\\307','°':'\\260','’':"'",'‘':"'",'«':'"','»':'"','–':'-','—':'-'};
+  let out = '';
+  for (const ch of String(str || '')) {
+    if (ch==='\\'||ch==='('||ch===')') out += '\\'+ch;
+    else if (map[ch]) out += map[ch];
+    else if (ch.charCodeAt(0)>=32 && ch.charCodeAt(0)<=126) out += ch;
+    else out += ' ';
+  }
+  return out;
+}
+function exportVehiclePDF(vehicleId) {
+  const v = state.vehicles.find(x => x.id === vehicleId); if (!v) return;
+  const list = state.interventions.filter(i => i.vehicleId === vehicleId).sort((a,b) => b.date.localeCompare(a.date));
+  const totalSpent = list.reduce((s,i) => s + Number(i.totalAmount||0), 0);
+  const lines = [], add = (txt, size=10, bold=false) => lines.push({ txt, size, bold });
+  add(`CARNET D'ENTRETIEN - ${v.brand.toUpperCase()} ${v.model.toUpperCase()}`, 15, true);
+  add(`Genere par Mon Garage le ${formatDateFR(todayISO())}`, 9);
+  add('--------------------------------------------------------------------------------', 10);
+  add(`Vehicule : ${v.nickname} (${v.brand} ${v.model} - ${v.year||''})`, 10, true);
+  add(`Immatriculation : ${v.plate||'-'} | Carburant : ${v.fuel||'-'} | Moteur : ${v.engine||'-'}`, 10);
+  add(`Kilometrage actuel : ${fmtKm(v.mileage)} | Achat : ${formatDateFR(v.purchaseDate)}`, 10);
+  add(`Dernier CT : ${formatDateFR(v.lastCtDate)} | Prochain CT : ${formatDateFR(v.nextCtDate)}`, 10);
+  add(`Total interventions : ${list.length} | Montant cumule : ${fmtMoney(totalSpent)}`, 10, true);
+  add('--------------------------------------------------------------------------------', 10);
+  add('HISTORIQUE DES INTERVENTIONS', 11, true);
+  if (!list.length) add('Aucune intervention.', 10);
+  else list.forEach((it, idx) => {
+    add(`${idx+1}. ${formatDateFR(it.date)} - ${fmtKm(it.km)} - ${fmtMoney(it.totalAmount)}`, 10, true);
+    add(`   Categories : ${(it.categories||[]).join(', ')}`, 9);
+    if (it.description) add(`   Details : ${it.description.slice(0,90)}`, 9);
+    add(`   Executant : ${it.performer==='self' ? 'Moi-meme' : (it.garage||'Garage professionnel')}`, 9);
+    if (it.comments) add(`   Notes : ${it.comments.slice(0,90)}`, 9);
+    add(' ', 5);
+  });
+  const pages = []; let cur = [], y = 800;
+  for (const l of lines) {
+    if (y - (l.size+6) < 48) { pages.push(cur.join('\n')); cur = []; y = 800; }
+    cur.push(`BT ${l.bold?'/F2':'/F1'} ${l.size} Tf 40 ${y} Td (${toPdfWinAnsi(l.txt)}) Tj ET`);
+    y -= (l.size+6);
+  }
+  if (cur.length) pages.push(cur.join('\n'));
+  const objs = [], addObj = b => { objs.push(b); return objs.length; };
+  const f1 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const f2 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const pId = objs.length + 1; addObj(''); const pIds = [];
+  for (const st of pages) {
+    const cId = addObj(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+    pIds.push(addObj(`<< /Type /Page /Parent ${pId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cId} 0 R >>`));
+  }
+  objs[pId-1] = `<< /Type /Pages /Kids [${pIds.map(i=>i+' 0 R').join(' ')}] /Count ${pIds.length} >>`;
+  const catId = addObj(`<< /Type /Catalog /Pages ${pId} 0 R >>`);
+  let pdf = '%PDF-1.4\n'; const off = [0];
+  objs.forEach((b,i) => { off.push(pdf.length); pdf += `${i+1} 0 obj\n${b}\nendobj\n`; });
+  const xref = pdf.length; pdf += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+  for (let i=1; i<=objs.length; i++) pdf += String(off[i]).padStart(10,'0') + ' 00000 n \n';
+  pdf += `trailer\n<< /Size ${objs.length+1} /Root ${catId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  downloadFile(pdf, `carnet-entretien-${(v.brand+'-'+v.model).replace(/[^a-z0-9]/gi,'_').toLowerCase()}.pdf`, 'application/pdf');
+  showToast('Carnet PDF exporté.');
+}
+
+function renderBarChartSVG(data) {
+  if (!data.length) return '<div class="empty-state">Aucune donnée sur la période.</div>';
+  const W=560, H=200, pL=44, pB=34, pT=16, pR=12, maxV=Math.max(...data.map(d=>d.value),10), pw=W-pL-pR, ph=H-pT-pB, bw=Math.max(12,Math.min(38,(pw/data.length)*0.62)), step=pw/data.length;
+  let bars='', labels='';
+  data.forEach((d,i) => {
+    const x=pL+i*step+(step-bw)/2, h=(d.value/maxV)*ph, y=pT+ph-h;
+    bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="#2979FF"/>`;
+    if (d.value>0) bars += `<text x="${(x+bw/2).toFixed(1)}" y="${Math.max(11,y-4).toFixed(1)}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">${Math.round(d.value)}€</text>`;
+    labels += `<text x="${(x+bw/2).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">${esc(d.label)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;"><line x1="${pL}" y1="${pT+ph}" x2="${W-pR}" y2="${pT+ph}" stroke="currentColor" stroke-opacity="0.2"/><text x="4" y="${pT+10}" font-size="10" fill="currentColor" opacity="0.6">${Math.round(maxV)}€</text><text x="4" y="${pT+ph}" font-size="10" fill="currentColor" opacity="0.6">0€</text>${bars}${labels}</svg>`;
+}
+function renderLineChartSVG(data) {
+  if (!data.length) return '<div class="empty-state">Aucune donnée sur la période.</div>';
+  const W=560, H=190, pL=46, pB=30, pT=18, pR=16, maxV=Math.max(...data.map(d=>d.value),10), pw=W-pL-pR, ph=H-pT-pB;
+  const pts = data.map((d,i) => ({ x: data.length===1 ? pL+pw/2 : pL+(i/(data.length-1))*pw, y: pT+ph-(d.value/maxV)*ph, ...d }));
+  const poly = pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '), area = `${pts[0].x.toFixed(1)},${pT+ph} ${poly} ${pts[pts.length-1].x.toFixed(1)},${pT+ph}`;
+  const dots = pts.map((p,i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#10B981"/>` + ((data.length<=8||i===0||i===data.length-1||i%Math.ceil(data.length/5)===0)?`<text x="${p.x.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">${esc(p.label)}</text>`:'')).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;"><line x1="${pL}" y1="${pT+ph}" x2="${W-pR}" y2="${pT+ph}" stroke="currentColor" stroke-opacity="0.2"/><text x="4" y="${pT+10}" font-size="10" fill="currentColor" opacity="0.6">${Math.round(maxV)}€</text><text x="4" y="${pT+ph}" font-size="10" fill="currentColor" opacity="0.6">0€</text><polygon points="${area}" fill="#10B981" fill-opacity="0.14"/><polyline fill="none" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>${dots}</svg>`;
+}
+function renderDonutChartSVG(items) {
+  const total = items.reduce((s,x)=>s+x.value,0); if (!total) return '<div class="empty-state">Aucune dépense sur cette période.</div>';
+  const size=180, cx=90, cy=90, r=64, sw=26, circ=2*Math.PI*r; let off=0;
+  const arcs = items.map((it,i) => { const len=(it.value/total)*circ, el=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="${CHART_COLORS[i%CHART_COLORS.length]}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${(circ-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`; off+=len; return el; }).join('');
+  const leg = items.map((it,i) => `<div class="legend-item"><span><span class="legend-color" style="background:${CHART_COLORS[i%CHART_COLORS.length]}"></span>${esc(it.label)}</span><strong>${fmtMoney(it.value)} (${Math.round((it.value/total)*100)}%)</strong></div>`).join('');
+  return `<div style="display:flex;flex-direction:column;align-items:center;"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${arcs}<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.65">Total</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="14" font-weight="bold" fill="currentColor">${Math.round(total)} €</text></svg><div class="legend-list" style="width:100%">${leg}</div></div>`;
+}
+
+function switchTab(tab, vId = null) {
+  state.tab = tab; if (vId !== undefined) state.selectedVehicleId = vId;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  render(); window.scrollTo(0, 0);
+}
+function applyTheme() {
+  const isL = state.settings.theme === 'light';
+  document.body.classList.toggle('light', isL);
+  document.getElementById('meta-theme-color').setAttribute('content', isL ? '#F1F5F9' : '#121417');
+}
+function statusBadgeHTML(st, lbl) {
+  const cls = st==='red'?'badge-red':st==='orange'?'badge-orange':'badge-green';
+  return `<span class="badge ${cls}"><span class="status-dot dot-${st}"></span>${esc(lbl || (st==='red'?'En retard':st==='orange'?'Bientôt':'À jour'))}</span>`;
+}
+function render() {
+  const main = document.getElementById('app-main'), t = document.getElementById('header-title');
+  if (state.tab === 'home') { t.textContent = 'Mon Garage'; main.innerHTML = renderHome(); }
+  else if (state.tab === 'vehicles') {
+    if (state.selectedVehicleId) { const v = state.vehicles.find(x => x.id === state.selectedVehicleId); t.textContent = v ? v.nickname : 'Véhicule'; main.innerHTML = v ? renderVehicleDetail(v) : renderVehiclesList(); }
+    else { t.textContent = 'Mes véhicules'; main.innerHTML = renderVehiclesList(); }
+  }
+  else if (state.tab === 'interventions') { t.textContent = 'Interventions'; main.innerHTML = renderInterventionsView(); }
+  else if (state.tab === 'reminders') { t.textContent = 'Rappels'; main.innerHTML = renderRemindersView(); }
+  else if (state.tab === 'stats') { t.textContent = 'Statistiques'; main.innerHTML = renderStatsView(); }
+  else if (state.tab === 'settings') { t.textContent = 'Paramètres & Sauvegardes'; main.innerHTML = renderSettingsView(); }
+}
+
+function renderHome() {
+  const act = state.vehicles.filter(v => !v.archived), hasDemo = state.vehicles.some(v=>v.isDemo)||state.interventions.some(i=>i.isDemo);
+  const now = new Date(), ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`, yr = `${now.getFullYear()}`;
+  const mSpent = state.interventions.filter(i=>i.date.startsWith(ym)).reduce((s,i)=>s+Number(i.totalAmount||0),0);
+  const ySpent = state.interventions.filter(i=>i.date.startsWith(yr)).reduce((s,i)=>s+Number(i.totalAmount||0),0);
+  const evalR = state.reminders.map(r => { const v = act.find(x=>x.id===r.vehicleId); return v ? { rem: r, vehicle: v, ...evaluateReminder(r,v) } : null; }).filter(Boolean);
+  const overdue = evalR.filter(x=>x.status==='red'), soon = evalR.filter(x=>x.status==='orange'), rec = [...state.interventions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  return `
+    ${hasDemo ? `<div class="demo-banner"><span><strong>Mode démo actif</strong> (Peugeot 3008 2015).</span><button class="btn btn-sm" onclick="openSettingsView()">Gérer / Supprimer</button></div>` : ''}
+    <div class="quick-grid">
+      <button class="quick-btn primary" onclick="openInterventionModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Ajouter une intervention</span></button>
+      <button class="quick-btn" onclick="openMileageModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg><span>Mettre à jour le km</span></button>
+      <button class="quick-btn" onclick="openVehicleModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2v-4l-3-3H6l-3 3v4h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Ajouter un véhicule</span></button>
+      <button class="quick-btn" onclick="switchTab('reminders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Consulter les rappels</span></button>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Dépenses du mois</div><div class="kpi-value">${fmtMoney(mSpent)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Dépenses ${yr}</div><div class="kpi-value" style="color:var(--accent)">${fmtMoney(ySpent)}</div></div>
+    </div>
+    <div class="section-title"><span>Mes véhicules (${act.length})</span><button class="btn btn-sm" onclick="switchTab('vehicles')">Voir tout</button></div>
+    ${act.length ? act.map(v => `<div class="card vehicle-card" onclick="switchTab('vehicles','${v.id}')"><div class="vehicle-thumb">${v.photo?`<img src="${v.photo}"/>`:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 17h2v-4l-3-3H6l-3 3v4h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>`}</div><div style="flex:1;min-width:0;"><div class="row-between"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(v.nickname)}</strong>${statusBadgeHTML(getVehicleStatus(v))}</div><div class="muted">${esc(v.brand)} ${esc(v.model)} ${v.year?'• '+v.year:''}</div><div style="margin-top:4px;font-weight:700;font-size:14px;">${fmtKm(v.mileage)}</div></div></div>`).join('') : `<div class="card empty-state">Aucun véhicule.<br><br><button class="btn btn-primary" onclick="openVehicleModal()">+ Ajouter un véhicule</button></div>`}
+    ${overdue.length ? `<div class="section-title"><span style="color:var(--red)">Entretiens en retard (${overdue.length})</span></div>${overdue.map(x=>renderReminderCard(x,true)).join('')}` : ''}
+    <div class="section-title"><span>Prochains entretiens (${soon.length})</span><button class="btn btn-sm" onclick="switchTab('reminders')">Rappels</button></div>
+    ${soon.length ? soon.map(x=>renderReminderCard(x,true)).join('') : `<div class="card muted">Aucun entretien urgent à prévoir.</div>`}
+    <div class="section-title"><span>Dernières interventions</span><button class="btn btn-sm" onclick="switchTab('interventions')">Historique</button></div>
+    ${rec.length ? rec.map(renderInterventionCard).join('') : `<div class="card muted">Aucune intervention enregistrée.</div>`}
+  `;
+}
+
+function renderVehiclesList() {
+  const list = state.vehicles.filter(v => state.showArchivedVehicles ? true : !v.archived);
+  return `
+    <div class="row-between" style="margin-bottom:12px;"><button class="btn btn-primary" onclick="openVehicleModal()">+ Ajouter un véhicule</button><label style="font-size:13px;display:flex;align-items:center;gap:6px;color:var(--text-muted);cursor:pointer;"><input type="checkbox" ${state.showArchivedVehicles?'checked':''} onchange="state.showArchivedVehicles=this.checked;render();">Voir archivés</label></div>
+    ${list.length ? list.map(v => {
+      const vt = state.interventions.filter(i=>i.vehicleId===v.id).reduce((s,i)=>s+Number(i.totalAmount||0),0);
+      return `<div class="card vehicle-card" onclick="state.selectedVehicleId='${v.id}';state.vehicleSubTab='history';render();"><div class="vehicle-thumb">${v.photo?`<img src="${v.photo}"/>`:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 17h2v-4l-3-3H6l-3 3v4h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>`}</div><div style="flex:1;min-width:0;"><div class="row-between"><strong>${esc(v.nickname)} ${v.archived?'<span class="badge badge-muted">Archivé</span>':''}</strong>${statusBadgeHTML(getVehicleStatus(v))}</div><div class="muted">${esc(v.brand)} ${esc(v.model)} (${v.year||'—'}) • ${esc(v.plate||'Sans plaque')}</div><div class="row-between" style="margin-top:6px;"><span style="font-weight:700;">${fmtKm(v.mileage)}</span><span class="muted">Dépensé : ${fmtMoney(vt)}</span></div></div></div>`;
+    }).join('') : `<div class="card empty-state">Aucun véhicule à afficher.</div>`}
+  `;
+}
+
+function renderVehicleDetail(v) {
+  const ints = state.interventions.filter(i=>i.vehicleId===v.id).sort((a,b)=>b.date.localeCompare(a.date));
+  const rems = state.reminders.filter(r=>r.vehicleId===v.id), mStats = getMileageStats(v.id);
+  const total = ints.reduce((s,i)=>s+Number(i.totalAmount||0),0);
+  let ctBadge = '';
+  if (v.nextCtDate) { const d = diffDaysISO(todayISO(), v.nextCtDate); ctBadge = statusBadgeHTML(d<0?'red':d<=30?'orange':'green', `CT : ${formatDateFR(v.nextCtDate)}`); }
+
+  let sub = '';
+  if (state.vehicleSubTab==='history') sub = ints.length ? ints.map(renderInterventionCard).join('') : '<div class="card empty-state">Aucune intervention.</div>';
+  else if (state.vehicleSubTab==='reminders') sub = `<div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openReminderModal(null,'${v.id}')">+ Nouveau rappel</button></div>` + (rems.length ? rems.map(r=>renderReminderCard({rem:r,vehicle:v,...evaluateReminder(r,v)},false)).join('') : '<div class="card empty-state">Aucun rappel.</div>');
+  else if (state.vehicleSubTab==='mileage') {
+    const desc = [...mStats.entries].reverse();
+    sub = `<div class="card"><div class="row-between" style="margin-bottom:8px;"><strong>Statistiques de roulage</strong><button class="btn btn-primary btn-sm" onclick="openMileageModal('${v.id}')">+ Relever le km</button></div>${mStats.hasAvg?`<div class="kpi-row" style="margin-bottom:8px;"><div class="kpi-card"><div class="kpi-label">Moyenne / mois</div><div class="kpi-value">${fmtKm(mStats.monthlyAvg)}</div></div><div class="kpi-card"><div class="kpi-label">Moyenne / an</div><div class="kpi-value">${fmtKm(mStats.yearlyAvg)}</div></div></div><div class="muted">* Estimations approximatives basées sur vos relevés.</div>`:'<div class="muted">Ajoutez au moins 2 relevés à des dates différentes.</div>'}</div><div class="section-title"><span>Historique (${desc.length})</span></div>` + desc.map((m,i)=>{ const prev=desc[i+1], dl=prev?(m.km-prev.km):null; return `<div class="card row-between"><div><strong>${fmtKm(m.km)}</strong><div class="muted">${formatDateFR(m.date)} ${dl!==null&&dl>=0?`• +${fmtKm(dl)}`:''}</div></div><button class="btn btn-sm btn-danger" onclick="deleteMileageEntry('${m.id}')">Suppr.</button></div>`; }).join('');
+  } else {
+    const pro = ints.filter(i=>i.performer!=='self').reduce((s,i)=>s+Number(i.totalAmount||0),0), self = ints.filter(i=>i.performer==='self').reduce((s,i)=>s+Number(i.totalAmount||0),0);
+    let cpk = 'Données insuffisantes'; if (mStats.entries.length>=2) { const sp = mStats.entries[mStats.entries.length-1].km - mStats.entries[0].km; if (sp>0) cpk = (total/sp).toFixed(3).replace('.',',')+' €/km'; }
+    const cm = {}; ints.forEach(it=>{ const cs=it.categories?.length?it.categories:['Autre'], p=Number(it.totalAmount||0)/cs.length; cs.forEach(c=>cm[c]=(cm[c]||0)+p); });
+    sub = `<div class="kpi-row"><div class="kpi-card"><div class="kpi-label">Total dépensé</div><div class="kpi-value">${fmtMoney(total)}</div></div><div class="kpi-card"><div class="kpi-label">Coût / km</div><div class="kpi-value" style="font-size:17px;">${cpk}</div></div><div class="kpi-card"><div class="kpi-label">En garage</div><div class="kpi-value" style="font-size:17px;">${fmtMoney(pro)}</div></div><div class="kpi-card"><div class="kpi-label">Par moi-même</div><div class="kpi-value" style="font-size:17px;">${fmtMoney(self)}</div></div></div><div class="card"><strong>Répartition par catégorie</strong>${renderDonutChartSVG(Object.entries(cm).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value))}</div>`;
+  }
+
+  return `
+    <div style="margin-bottom:10px;"><button class="btn btn-sm" onclick="state.selectedVehicleId=null;render();">← Retour aux véhicules</button></div>
+    <div class="card">
+      <div class="vehicle-hero">${v.photo?`<img src="${v.photo}"/>`:`<div class="muted">Aucune photo</div>`}</div>
+      <div class="row-between"><div><h2 style="margin:0 0 2px;font-size:20px;">${esc(v.nickname)}</h2><div class="muted">${esc(v.brand)} ${esc(v.model)} • ${v.year||'—'} • ${esc(v.fuel||'—')}</div></div>${statusBadgeHTML(getVehicleStatus(v))}</div>
+      <div class="row-wrap" style="margin-top:10px;"><span class="badge badge-blue">${fmtKm(v.mileage)}</span>${v.plate?`<span class="badge badge-muted">${esc(v.plate)}</span>`:''}${v.engine?`<span class="badge badge-muted">${esc(v.engine)}</span>`:''}${ctBadge}${v.insuranceDate?`<span class="badge badge-muted">Assurance : ${formatDateFR(v.insuranceDate)}</span>`:''}</div>
+      ${v.notes?`<div class="muted" style="margin-top:10px;white-space:pre-line;">${esc(v.notes)}</div>`:''}
+      <div class="divider"></div>
+      <div class="row-wrap">
+        <button class="btn btn-primary btn-sm" onclick="openInterventionModal(null,'${v.id}')">+ Intervention</button>
+        <button class="btn btn-sm" onclick="openMileageModal('${v.id}')">Màj km</button>
+        <button class="btn btn-sm" onclick="exportVehiclePDF('${v.id}')">Carnet PDF</button>
+        <button class="btn btn-sm" onclick="openVehicleModal('${v.id}')">Modifier</button>
+        <button class="btn btn-sm" onclick="toggleArchiveVehicle('${v.id}')">${v.archived?'Désarchiver':'Archiver'}</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteVehicleConfirm('${v.id}')">Supprimer</button>
+      </div>
+    </div>
+    <div class="tabs-bar">
+      <button class="tab-pill ${state.vehicleSubTab==='history'?'active':''}" onclick="state.vehicleSubTab='history';render();">Historique (${ints.length})</button>
+      <button class="tab-pill ${state.vehicleSubTab==='reminders'?'active':''}" onclick="state.vehicleSubTab='reminders';render();">Rappels (${rems.length})</button>
+      <button class="tab-pill ${state.vehicleSubTab==='mileage'?'active':''}" onclick="state.vehicleSubTab='mileage';render();">Kilométrage</button>
+      <button class="tab-pill ${state.vehicleSubTab==='stats'?'active':''}" onclick="state.vehicleSubTab='stats';render();">Statistiques</button>
+    </div>${sub}
+  `;
+}function renderInterventionCard(it) {
+  const v = state.vehicles.find(x=>x.id===it.vehicleId), ac = state.attachments.filter(a=>a.interventionId===it.id).length;
+  const cats = (it.categories||[]).slice(0,3).map(c=>`<span class="badge badge-blue">${esc(c)}</span>`).join('');
+  const ext = (it.categories||[]).length>3 ? `<span class="badge badge-muted">+${it.categories.length-3}</span>` : '';
+  return `<div class="card" style="cursor:pointer;" onclick="openInterventionDetail('${it.id}')"><div class="row-between"><strong>${formatDateFR(it.date)} • ${fmtKm(it.km)}</strong><strong style="color:var(--accent);font-size:16px;">${fmtMoney(it.totalAmount)}</strong></div><div class="muted" style="margin:3px 0 6px;">${v?esc(v.nickname):'—'} • ${it.performer==='self'?'Moi-même':esc(it.garage||'Professionnel')}</div><div class="row-wrap" style="margin-bottom:6px;">${cats}${ext}</div>${it.description?`<div style="font-size:14px;">${esc(it.description)}</div>`:''}<div class="row-between" style="margin-top:6px;"><span class="muted">${ac?`📎 ${ac} justificatif(s)`:'Aucune facture jointe'}</span><span class="muted" style="font-size:12px;">Détails ›</span></div></div>`;
+}
+
+function renderInterventionsView() {
+  const f = state.filters, yrs = [...new Set(state.interventions.map(i=>i.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+  const list = state.interventions.filter(it => {
+    if (f.vehicleId!=='all' && it.vehicleId!==f.vehicleId) return false;
+    if (f.year!=='all' && !it.date.startsWith(f.year)) return false;
+    if (f.category!=='all' && !(it.categories||[]).includes(f.category)) return false;
+    if (f.performer!=='all' && it.performer!==f.performer) return false;
+    if (f.search.trim()) {
+      const q = f.search.trim().toLowerCase(), v = state.vehicles.find(x=>x.id===it.vehicleId);
+      if (!`${it.description||''} ${it.garage||''} ${it.comments||''} ${(it.categories||[]).join(' ')} ${v?v.nickname:''}`.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  return `
+    <div style="margin-bottom:10px;"><button class="btn btn-primary btn-block" onclick="openInterventionModal()">+ Enregistrer une intervention</button></div>
+    <div class="card">
+      <div class="form-group"><input class="form-control" type="search" placeholder="Rechercher..." value="${esc(f.search)}" oninput="state.filters.search=this.value;render();" /></div>
+      <div class="form-row-2">
+        <select class="form-control" onchange="state.filters.vehicleId=this.value;render();"><option value="all">Tous les véhicules</option>${state.vehicles.map(v=>`<option value="${v.id}" ${f.vehicleId===v.id?'selected':''}>${esc(v.nickname)}</option>`).join('')}</select>
+        <select class="form-control" onchange="state.filters.year=this.value;render();"><option value="all">Toutes années</option>${yrs.map(y=>`<option value="${y}" ${f.year===y?'selected':''}>${y}</option>`).join('')}</select>
+        <select class="form-control" onchange="state.filters.category=this.value;render();"><option value="all">Toutes catégories</option>${state.categories.map(c=>`<option value="${esc(c.name)}" ${f.category===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+        <select class="form-control" onchange="state.filters.performer=this.value;render();"><option value="all">Pro & Moi-même</option><option value="pro" ${f.performer==='pro'?'selected':''}>Professionnel</option><option value="self" ${f.performer==='self'?'selected':''}>Moi-même</option></select>
+      </div>
+    </div>
+    <div class="section-title"><span>${list.length} intervention(s)</span></div>
+    ${list.length ? list.map(renderInterventionCard).join('') : '<div class="card empty-state">Aucune intervention trouvée.</div>'}
+  `;
+}
+
+function renderReminderCard({ rem, vehicle, status, daysLeft, kmLeft }, compact=false) {
+  const est = estimateKmReminderDate(rem, vehicle), info = [];
+  if (rem.mode==='date'||rem.mode==='both') { const td = rem.nextDate || addMonthsISO(rem.lastDate, rem.intervalMonths); if (td) info.push(daysLeft<0?`Dépassé de ${Math.abs(daysLeft)} j (${formatDateFR(td)})`:`Dans ${daysLeft} j (${formatDateFR(td)})`); }
+  if (rem.mode==='km'||rem.mode==='both') { const tk = rem.nextKm || (Number(rem.lastKm||0)+Number(rem.intervalKm||0)); if (tk) info.push(kmLeft<=0?`Km dépassé de ${fmtKm(Math.abs(kmLeft))}`:`Reste ${fmtKm(kmLeft)} (seuil ${fmtKm(tk)})`); }
+  return `<div class="card"><div class="row-between"><strong>${esc(rem.name)}</strong>${statusBadgeHTML(status)}</div><div class="muted" style="margin:4px 0;">${esc(vehicle.nickname)} • Dernier : ${formatDateFR(rem.lastDate)} à ${fmtKm(rem.lastKm)}</div><div style="font-size:13px;margin-bottom:6px;">${info.join(' • ')}</div>${est?`<div class="muted" style="font-size:12px;margin-bottom:8px;">Estimation approximative : ~${formatDateFR(est)}</div>`:''}${!compact?`<div class="row-wrap"><button class="btn btn-primary btn-sm" onclick="openInterventionModal(null,'${vehicle.id}','${rem.id}')">Valider</button><button class="btn btn-sm" onclick="openReminderModal('${rem.id}')">Modifier</button><button class="btn btn-sm" onclick="exportReminderICS('${rem.id}')">Agenda .ics</button><button class="btn btn-sm btn-danger" onclick="deleteReminderConfirm('${rem.id}')">Suppr.</button></div>`:''}</div>`;
+}
+function renderRemindersView() {
+  const rk = { red: 0, orange: 1, green: 2 };
+  const items = state.reminders.map(r => { const v = state.vehicles.find(x=>x.id===r.vehicleId&&!x.archived); return v ? { rem: r, vehicle: v, ...evaluateReminder(r,v) } : null; }).filter(Boolean).sort((a,b)=>rk[a.status]-rk[b.status]);
+  return `<div style="margin-bottom:12px;"><button class="btn btn-primary btn-block" onclick="openReminderModal()">+ Programmer un rappel</button></div>` + (items.length ? items.map(x=>renderReminderCard(x,false)).join('') : '<div class="card empty-state">Aucun rappel actif.</div>');
+}
+
+function renderStatsView() {
+  const today = todayISO(), yrStart = `${today.slice(0,4)}-01-01`; let start = '', end = today;
+  if (state.statsPeriod==='year') start = yrStart; else if (state.statsPeriod==='12m') start = addMonthsISO(today,-12); else if (state.statsPeriod==='custom') { start = state.statsStart||yrStart; end = state.statsEnd||today; }
+  const flt = state.interventions.filter(i => (state.statsVehicleId==='all'||i.vehicleId===state.statsVehicleId) && (!start||i.date>=start) && (!end||i.date<=end));
+  const total = flt.reduce((s,i)=>s+Number(i.totalAmount||0),0), cnt = flt.length, avg = cnt?total/cnt:0;
+  const pro = flt.filter(i=>i.performer!=='self').reduce((s,i)=>s+Number(i.totalAmount||0),0), self = flt.filter(i=>i.performer==='self').reduce((s,i)=>s+Number(i.totalAmount||0),0);
+  let cpk = '—', dKm = 0;
+  (state.statsVehicleId==='all'?state.vehicles:state.vehicles.filter(v=>v.id===state.statsVehicleId)).forEach(v => {
+    const ms = state.mileages.filter(m=>m.vehicleId===v.id&&(!start||m.date>=start)&&(!end||m.date<=end)).sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km);
+    if (ms.length>=2) dKm += Math.max(0, ms[ms.length-1].km - ms[0].km);
+    else if (state.statsPeriod==='all') { const am = state.mileages.filter(m=>m.vehicleId===v.id).sort((a,b)=>a.km-b.km); if (am.length>=2) dKm += Math.max(0, am[am.length-1].km-am[0].km); }
+  });
+  if (dKm>0) cpk = (total/dKm).toFixed(3).replace('.',',')+' €/km';
+  const mm = {}; flt.forEach(i => { const k=i.date.slice(0,7); mm[k]=(mm[k]||0)+Number(i.totalAmount||0); });
+  const mKeys = Object.keys(mm).sort(), barData = mKeys.slice(-12).map(k=>({label:k.slice(5)+'/'+k.slice(2,4),value:mm[k]}));
+  let cum = 0; const lineData = mKeys.map(k => { cum += mm[k]; return { label: k.slice(5)+'/'+k.slice(2,4), value: cum }; });
+  const cm = {}; flt.forEach(it => { const cs=it.categories?.length?it.categories:['Autre'], p=Number(it.totalAmount||0)/cs.length; cs.forEach(c=>cm[c]=(cm[c]||0)+p); });
+  const cSort = Object.entries(cm).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value), topC = cSort.slice(0,7);
+  if (cSort.length>7) topC.push({ label: 'Autres', value: cSort.slice(7).reduce((s,x)=>s+x.value,0) });
+  const vTot = state.vehicles.map(v => ({ v, sum: state.interventions.filter(i=>i.vehicleId===v.id&&(!start||i.date>=start)&&(!end||i.date<=end)).reduce((s,i)=>s+Number(i.totalAmount||0),0) })).sort((a,b)=>b.sum-a.sum);
+  const maxVT = Math.max(...vTot.map(x=>x.sum), 1);
+
+  return `
+    <div class="card"><div class="form-row-2"><div class="form-group" style="margin:0"><label class="form-label">Période</label><select class="form-control" onchange="state.statsPeriod=this.value;render();"><option value="year" ${state.statsPeriod==='year'?'selected':''}>Année en cours</option><option value="12m" ${state.statsPeriod==='12m'?'selected':''}>12 derniers mois</option><option value="all" ${state.statsPeriod==='all'?'selected':''}>Tout l'historique</option><option value="custom" ${state.statsPeriod==='custom'?'selected':''}>Personnalisée</option></select></div><div class="form-group" style="margin:0"><label class="form-label">Véhicule</label><select class="form-control" onchange="state.statsVehicleId=this.value;render();"><option value="all">Tous</option>${state.vehicles.map(v=>`<option value="${v.id}" ${state.statsVehicleId===v.id?'selected':''}>${esc(v.nickname)}</option>`).join('')}</select></div></div>${state.statsPeriod==='custom'?`<div class="form-row-2" style="margin-top:10px;"><div><label class="form-label">Du</label><input type="date" class="form-control" value="${state.statsStart||yrStart}" onchange="state.statsStart=this.value;render();"></div><div><label class="form-label">Au</label><input type="date" class="form-control" value="${state.statsEnd||today}" onchange="state.statsEnd=this.value;render();"></div></div>`:''}</div>
+    <div class="kpi-row"><div class="kpi-card"><div class="kpi-label">Dépenses totales</div><div class="kpi-value" style="color:var(--accent)">${fmtMoney(total)}</div></div><div class="kpi-card"><div class="kpi-label">Interventions</div><div class="kpi-value">${cnt}</div></div><div class="kpi-card"><div class="kpi-label">Coût moyen</div><div class="kpi-value" style="font-size:17px;">${fmtMoney(avg)}</div></div><div class="kpi-card"><div class="kpi-label">Coût au km</div><div class="kpi-value" style="font-size:17px;">${cpk}</div></div><div class="kpi-card"><div class="kpi-label">En garage (Pro)</div><div class="kpi-value" style="font-size:17px;">${fmtMoney(pro)}</div></div><div class="kpi-card"><div class="kpi-label">Par moi-même</div><div class="kpi-value" style="font-size:17px;">${fmtMoney(self)}</div></div></div>
+    <div class="card"><strong style="display:block;margin-bottom:8px;">Dépenses mensuelles (Histogramme)</strong><div class="chart-box">${renderBarChartSVG(barData)}</div></div>
+    <div class="card"><strong style="display:block;margin-bottom:8px;">Cumul des dépenses (Courbe)</strong><div class="chart-box">${renderLineChartSVG(lineData)}</div></div>
+    <div class="card"><strong style="display:block;margin-bottom:8px;">Répartition par catégorie</strong>${renderDonutChartSVG(topC)}</div>
+    <div class="card"><strong style="display:block;margin-bottom:10px;">Comparaison entre véhicules</strong>${vTot.length?vTot.map(x=>`<div style="margin-bottom:10px;"><div class="row-between" style="font-size:14px;"><span>${esc(x.v.nickname)}</span><strong>${fmtMoney(x.sum)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((x.sum/maxVT)*100)}%"></div></div></div>`).join(''):'<div class="muted">Aucun véhicule.</div>'}</div>
+  `;
+}function openSettingsView() { state.tab = 'settings'; document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active')); render(); }
+function renderSettingsView() {
+  const cc = state.categories.filter(c=>!c.isDefault), np = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const hasDemo = state.vehicles.some(v=>v.isDemo)||state.interventions.some(i=>i.isDemo);
+  return `
+    <div style="margin-bottom:10px;"><button class="btn btn-sm" onclick="switchTab('home')">← Retour accueil</button></div>
+    <div class="card"><strong style="display:block;margin-bottom:10px;">Apparence</strong><div class="row-between"><span>Thème</span><div class="row-wrap"><button class="btn btn-sm ${state.settings.theme==='dark'?'btn-primary':''}" onclick="saveSetting('theme','dark').then(()=>{applyTheme();render();})">Sombre</button><button class="btn btn-sm ${state.settings.theme==='light'?'btn-primary':''}" onclick="saveSetting('theme','light').then(()=>{applyTheme();render();})">Clair</button></div></div></div>
+    <div class="card"><strong style="display:block;margin-bottom:8px;">Notifications</strong><div class="muted" style="margin-bottom:10px;">Statut : <strong>${np==='granted'?'Autorisées':np==='denied'?'Bloquées':'Non activées'}</strong></div>${np!=='granted'&&np!=='unsupported'?`<button class="btn btn-primary btn-sm" style="margin-bottom:10px;" onclick="requestNotifPerm()">Activer les notifications</button>`:''}<label style="display:flex;justify-content:space-between;padding:6px 0;"><span>30 jours avant</span><input type="checkbox" ${state.settings.notify30?'checked':''} onchange="saveSetting('notify30',this.checked)"></label><label style="display:flex;justify-content:space-between;padding:6px 0;"><span>7 jours avant</span><input type="checkbox" ${state.settings.notify7?'checked':''} onchange="saveSetting('notify7',this.checked)"></label><label style="display:flex;justify-content:space-between;padding:6px 0;"><span>Le jour J</span><input type="checkbox" ${state.settings.notify0?'checked':''} onchange="saveSetting('notify0',this.checked)"></label><label style="display:flex;justify-content:space-between;padding:6px 0;"><span>Seuil kilométrique</span><input type="checkbox" ${state.settings.notifyKm?'checked':''} onchange="saveSetting('notifyKm',this.checked)"></label><div class="muted" style="margin-top:8px;font-size:12px;">Sur Android, les notifications PWA se déclenchent à l’ouverture. Utilisez <strong>Agenda .ics</strong> sur un rappel pour une alarme téléphone en veille.</div></div>
+    <div class="card"><strong style="display:block;margin-bottom:8px;">Sauvegarde & Restauration complète</strong><p class="muted" style="margin-top:0;">Inclut véhicules, interventions, km, rappels, photos, PDF et paramètres.</p><button class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="exportFullBackup()">Exporter une sauvegarde (.json)</button><label class="btn btn-block" style="cursor:pointer;">Restaurer une sauvegarde (.json)<input type="file" accept=".json,application/json" style="display:none" onchange="importFullBackup(this)"></label></div>
+    <div class="card"><strong style="display:block;margin-bottom:8px;">Catégories personnalisées</strong><div class="row-between" style="gap:8px;margin-bottom:10px;"><input id="new-cat-input" class="form-control" placeholder="Nouvelle catégorie..." /><button class="btn btn-primary" onclick="addCustomCategoryFromSettings()">Ajouter</button></div>${cc.length?cc.map(c=>`<div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span>${esc(c.name)}</span><button class="btn btn-sm btn-danger" onclick="deleteCustomCategory('${c.id}')">Suppr.</button></div>`).join(''):'<div class="muted">Aucune catégorie personnalisée.</div>'}</div>
+    ${hasDemo?`<div class="card" style="border-color:var(--red);"><strong style="display:block;margin-bottom:6px;">Données de démonstration</strong><p class="muted" style="margin-top:0;">Supprime la Peugeot 3008 de test sans toucher à vos véhicules.</p><button class="btn btn-danger btn-block" onclick="if(confirm('Supprimer toutes les données de démonstration ?')) removeDemoData();">Supprimer les données de démonstration</button></div>`:''}
+  `;
+}
+
+async function requestNotifPerm() { if (!('Notification' in window)) return; const r = await Notification.requestPermission(); if (r==='granted') { showToast('Activées.'); checkAndSendNotifications(); } render(); }
+async function addCustomCategoryFromSettings() { const n = document.getElementById('new-cat-input').value.trim(); if (!n) return; if (state.categories.some(c=>c.name.toLowerCase()===n.toLowerCase())) { showToast('Existe déjà.'); return; } await dbPut('categories',{id:'cat-'+uid(),name:n,isDefault:false}); await loadState(); showToast('Ajoutée.'); render(); }
+async function deleteCustomCategory(id) { await dbDelete('categories', id); await loadState(); render(); }
+async function exportFullBackup() {
+  const payload = { app: 'Mon Garage', version: 1, exportedAt: new Date().toISOString(), data: {} };
+  for (const s of STORES) payload.data[s] = await dbGetAll(s);
+  downloadFile(JSON.stringify(payload), `mon-garage-sauvegarde-${formatDateFR(todayISO()).replace(/\//g,'-')}.json`, 'application/json');
+  showToast('Sauvegarde exportée.');
+}
+async function importFullBackup(input) {
+  const f = input.files[0]; input.value = ''; if (!f) return;
+  try {
+    const p = JSON.parse(await f.text());
+    if (!p?.data || !Array.isArray(p.data.vehicles)) { alert('Fichier invalide.'); return; }
+    if (!confirm('ATTENTION : La restauration remplacera toutes vos données actuelles. Continuer ?')) return;
+    await dbClearAll();
+    for (const s of STORES) for (const it of (p.data[s]||[])) await dbPut(s, it);
+    await dbPut('settings', { key: 'initialized', value: true });
+    await loadState(); showToast('Sauvegarde restaurée !'); switchTab('home');
+  } catch (e) { alert('Erreur : ' + e.message); }
+}
+
+function openModal(html) { document.getElementById('modal-sheet').innerHTML = html; document.getElementById('modal-backdrop').classList.add('open'); }
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); document.getElementById('modal-sheet').innerHTML = ''; }
+
+let tempVehiclePhoto = '';
+function openVehicleModal(vehicleId = null) {
+  const v = vehicleId ? state.vehicles.find(x=>x.id===vehicleId) : null; tempVehiclePhoto = v ? (v.photo||'') : '';
+  const fuels = ['Essence','Diesel','Hybride','Hybride rechargeable','Électrique','GPL','Éthanol E85'];
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">${v?'Modifier le véhicule':'Ajouter un véhicule'}</h3><button class="btn btn-sm" onclick="closeModal()">Fermer</button></div>
+    <form onsubmit="saveVehicleForm(event,'${v?v.id:''}')">
+      <div class="form-group"><label class="form-label">Photo du véhicule</label><div id="veh-photo-preview" class="vehicle-hero" style="height:140px;margin-bottom:8px;">${tempVehiclePhoto?`<img src="${tempVehiclePhoto}"/>`:'<span class="muted">Aucune photo</span>'}</div><div class="row-wrap"><label class="btn btn-sm">Prendre photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleVehiclePhoto(this)"></label><label class="btn btn-sm">Galerie<input type="file" accept="image/*" style="display:none" onchange="handleVehiclePhoto(this)"></label>${tempVehiclePhoto?`<button type="button" class="btn btn-sm btn-danger" onclick="tempVehiclePhoto='';document.getElementById('veh-photo-preview').innerHTML='<span class=muted>Aucune photo</span>';">Retirer</button>`:''}</div></div>
+      <div class="form-group"><label class="form-label">Nom ou surnom *</label><input id="vf-nick" class="form-control" required value="${esc(v?.nickname||'')}"></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Marque *</label><input id="vf-brand" class="form-control" required value="${esc(v?.brand||'')}"></div><div class="form-group"><label class="form-label">Modèle *</label><input id="vf-model" class="form-control" required value="${esc(v?.model||'')}"></div></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Année</label><input id="vf-year" type="number" class="form-control" value="${esc(v?.year||'')}"></div><div class="form-group"><label class="form-label">Carburant</label><select id="vf-fuel" class="form-control">${fuels.map(f=>`<option ${v?.fuel===f?'selected':''}>${f}</option>`).join('')}</select></div></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Motorisation</label><input id="vf-engine" class="form-control" value="${esc(v?.engine||'')}"></div><div class="form-group"><label class="form-label">Immatriculation</label><input id="vf-plate" class="form-control" value="${esc(v?.plate||'')}"></div></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Kilométrage actuel *</label><input id="vf-km" type="number" required min="0" class="form-control" value="${v?v.mileage:''}"></div><div class="form-group"><label class="form-label">Date d'achat</label><input id="vf-pdate" type="date" class="form-control" value="${esc(v?.purchaseDate||'')}"></div></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Prix d'achat (€)</label><input id="vf-pprice" type="number" step="0.01" class="form-control" value="${esc(v?.purchasePrice??'')}"></div><div class="form-group"><label class="form-label">Échéance assurance</label><input id="vf-ins" type="date" class="form-control" value="${esc(v?.insuranceDate||'')}"></div></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Dernier CT</label><input id="vf-lct" type="date" class="form-control" value="${esc(v?.lastCtDate||'')}"></div><div class="form-group"><label class="form-label">Prochain CT</label><input id="vf-nct" type="date" class="form-control" value="${esc(v?.nextCtDate||'')}"></div></div>
+      <div class="form-group"><label class="form-label">Notes personnelles</label><textarea id="vf-notes" rows="3" class="form-control">${esc(v?.notes||'')}</textarea></div>
+      <button type="submit" class="btn btn-primary btn-block">Enregistrer le véhicule</button>
+    </form>
+  `);
+}
+async function handleVehiclePhoto(inp) { const f=inp.files[0]; if(!f)return; tempVehiclePhoto=await compressImageFile(f,1200,0.78); document.getElementById('veh-photo-preview').innerHTML=`<img src="${tempVehiclePhoto}"/>`; }
+async function saveVehicleForm(e, editId) {
+  e.preventDefault(); const ex = editId ? state.vehicles.find(x=>x.id===editId) : null, km = Number(document.getElementById('vf-km').value||0);
+  const v = {
+    id: editId||'veh-'+uid(), nickname: document.getElementById('vf-nick').value.trim(), brand: document.getElementById('vf-brand').value.trim(),
+    model: document.getElementById('vf-model').value.trim(), year: document.getElementById('vf-year').value?Number(document.getElementById('vf-year').value):'',
+    fuel: document.getElementById('vf-fuel').value, engine: document.getElementById('vf-engine').value.trim(), plate: document.getElementById('vf-plate').value.trim().toUpperCase(),
+    mileage: km, purchaseDate: document.getElementById('vf-pdate').value, purchasePrice: document.getElementById('vf-pprice').value?Number(document.getElementById('vf-pprice').value):'',
+    insuranceDate: document.getElementById('vf-ins').value, lastCtDate: document.getElementById('vf-lct').value, nextCtDate: document.getElementById('vf-nct').value,
+    notes: document.getElementById('vf-notes').value.trim(), photo: tempVehiclePhoto, archived: ex?!!ex.archived:false, isDemo: ex?!!ex.isDemo:false, createdAt: ex?ex.createdAt:Date.now()
+  };
+  await dbPut('vehicles', v);
+  if (!ex || ex.mileage !== km) await dbPut('mileages', { id: 'mil-'+uid(), vehicleId: v.id, date: todayISO(), km });
+  await loadState(); closeModal(); showToast('Véhicule enregistré.'); render();
+}
+async function toggleArchiveVehicle(id) { const v=state.vehicles.find(x=>x.id===id); if(!v)return; v.archived=!v.archived; await dbPut('vehicles',v); await loadState(); showToast(v.archived?'Archivé.':'Restauré.'); render(); }
+async function deleteVehicleConfirm(id) {
+  if (!confirm('Supprimer définitivement ce véhicule et tout son historique ?')) return;
+  await dbDelete('vehicles', id);
+  for (const i of state.interventions.filter(x=>x.vehicleId===id)) { for (const a of state.attachments.filter(t=>t.interventionId===i.id)) await dbDelete('attachments',a.id); await dbDelete('interventions',i.id); }
+  for (const m of state.mileages.filter(x=>x.vehicleId===id)) await dbDelete('mileages',m.id);
+  for (const r of state.reminders.filter(x=>x.vehicleId===id)) await dbDelete('reminders',r.id);
+  state.selectedVehicleId = null; await loadState(); showToast('Véhicule supprimé.'); render();
+}
+
+function openMileageModal(vehicleId = null) {
+  const act = state.vehicles.filter(v=>!v.archived); if (!act.length) { showToast('Ajoutez d’abord un véhicule.'); return; }
+  const v = act.find(x=>x.id===(vehicleId||state.selectedVehicleId||act[0].id)) || act[0];
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Mettre à jour le kilométrage</h3><button class="btn btn-sm" onclick="closeModal()">Fermer</button></div>
+    <form onsubmit="saveMileageForm(event)">
+      <div class="form-group"><label class="form-label">Véhicule</label><select id="mf-veh" class="form-control" onchange="updateMileageModalRef()">${act.map(x=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>${esc(x.nickname)} (${fmtKm(x.mileage)})</option>`).join('')}</select></div>
+      <div class="muted" id="mf-ref" style="margin-bottom:10px;">Dernier km connu : <strong>${fmtKm(v.mileage)}</strong></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Nouveau km *</label><input id="mf-km" type="number" min="0" required class="form-control" value="${v.mileage}" oninput="updateMileageDeltaPreview()"></div><div class="form-group"><label class="form-label">Date *</label><input id="mf-date" type="date" required class="form-control" value="${todayISO()}"></div></div>
+      <div id="mf-delta" class="muted" style="margin-bottom:12px;"></div>
+      <button type="submit" class="btn btn-primary btn-block">Enregistrer</button>
+    </form>
+  `);
+}
+function updateMileageModalRef() { const v=state.vehicles.find(x=>x.id===document.getElementById('mf-veh').value); if(!v)return; document.getElementById('mf-ref').innerHTML=`Dernier km connu : <strong>${fmtKm(v.mileage)}</strong>`; document.getElementById('mf-km').value=v.mileage; updateMileageDeltaPreview(); }
+function updateMileageDeltaPreview() { const v=state.vehicles.find(x=>x.id===document.getElementById('mf-veh').value), d=v?Number(document.getElementById('mf-km').value||0)-Number(v.mileage||0):0; document.getElementById('mf-delta').textContent=d>0?`+${fmtKm(d)} depuis le dernier relevé.`:d<0?'Attention : valeur inférieure au dernier relevé.':''; }
+async function saveMileageForm(e) {
+  e.preventDefault(); const vId=document.getElementById('mf-veh').value, km=Number(document.getElementById('mf-km').value), date=document.getElementById('mf-date').value, v=state.vehicles.find(x=>x.id===vId); if(!v)return;
+  await dbPut('mileages', { id: 'mil-'+uid(), vehicleId: vId, date, km });
+  if (km >= Number(v.mileage||0)) { v.mileage = km; await dbPut('vehicles', v); }
+  await loadState(); closeModal(); checkAndSendNotifications(); showToast('Kilométrage mis à jour.'); render();
+}
+async function deleteMileageEntry(id) { if (!confirm('Supprimer ce relevé ?')) return; await dbDelete('mileages', id); await loadState(); render(); }
+  let tempIntCats = [], tempIntAttachments = [], deletedAttachmentIds = [], linkedReminderId = null;
+function openInterventionModal(intId=null, preVId=null, fromRemId=null) {
+  const act = state.vehicles.filter(v=>!v.archived); if (!act.length && !intId) { showToast('Ajoutez d’abord un véhicule.'); return; }
+  const it = intId ? state.interventions.find(x=>x.id===intId) : null; linkedReminderId = fromRemId;
+  const remObj = fromRemId ? state.reminders.find(r=>r.id===fromRemId) : null;
+  const v = state.vehicles.find(x=>x.id===(it?it.vehicleId:(preVId||state.selectedVehicleId||act[0].id))) || act[0];
+  tempIntCats = it ? [...(it.categories||[])] : (remObj ? [...(remObj.categories||[])] : []);
+  tempIntAttachments = it ? state.attachments.filter(a=>a.interventionId===it.id).map(a=>({...a})) : [];
+  deletedAttachmentIds = [];
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">${it?'Modifier l’intervention':'Nouvelle intervention'}</h3><button class="btn btn-sm" onclick="closeModal()">Fermer</button></div>
+    <form onsubmit="saveInterventionForm(event,'${it?it.id:''}')">
+      <div class="form-group"><label class="form-label">Véhicule *</label><select id="if-veh" class="form-control" onchange="if(!'${it?it.id:''}') onIntVehicleChange(this.value)">${state.vehicles.map(x=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>${esc(x.nickname)} (${fmtKm(x.mileage)})</option>`).join('')}</select></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Date *</label><input id="if-date" type="date" required class="form-control" value="${it?it.date:todayISO()}"></div><div class="form-group"><label class="form-label">Kilométrage *</label><input id="if-km" type="number" min="0" required class="form-control" value="${it?it.km:v.mileage}"></div></div>
+      <div class="form-group"><div class="row-between" style="margin-bottom:6px;"><label class="form-label" style="margin:0;">Catégorie(s) *</label><button type="button" class="btn btn-sm" onclick="quickAddCategoryInForm()">+ Catégorie</button></div><div class="chips-wrap" id="if-cats-wrap">${renderCategoryChipsHTML()}</div></div>
+      <div class="form-group"><label class="form-label">Description</label><input id="if-desc" class="form-control" placeholder="Ex : Vidange 5W30 + filtres" value="${esc(it?it.description:(remObj?remObj.name:''))}"></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Montant total (€) *</label><input id="if-total" type="number" step="0.01" min="0" required class="form-control" value="${it?it.totalAmount:''}"></div><div class="form-group"><label class="form-label">Réalisée par</label><select id="if-perf" class="form-control"><option value="pro" ${(!it||it.performer==='pro')?'selected':''}>Professionnel (Garage)</option><option value="self" ${it?.performer==='self'?'selected':''}>Moi-même</option></select></div></div>
+      <div class="form-group"><label class="form-label">Nom du garage (facultatif)</label><input id="if-garage" class="form-control" value="${esc(it?.garage||'')}"></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Prix pièces (€)</label><input id="if-parts" type="number" step="0.01" min="0" class="form-control" value="${esc(it?.partsPrice??'')}"></div><div class="form-group"><label class="form-label">Main-d'œuvre (€)</label><input id="if-labor" type="number" step="0.01" min="0" class="form-control" value="${esc(it?.laborPrice??'')}"></div></div>
+      <div class="form-group"><label class="form-label">Commentaires</label><textarea id="if-comments" rows="2" class="form-control">${esc(it?.comments||'')}</textarea></div>
+      <div class="form-group"><label class="form-label">Factures & Justificatifs</label><div class="row-wrap"><label class="btn btn-sm">Appareil photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleIntFiles(this,'image')"></label><label class="btn btn-sm">Galerie photos<input type="file" accept="image/*" multiple style="display:none" onchange="handleIntFiles(this,'image')"></label><label class="btn btn-sm">Fichier PDF<input type="file" accept="application/pdf" style="display:none" onchange="handleIntFiles(this,'pdf')"></label></div><div class="attach-grid" id="if-attach-grid">${renderTempAttachmentsHTML()}</div></div>
+      <button type="submit" class="btn btn-primary btn-block">Enregistrer l'intervention</button>
+    </form>
+  `);
+}
+function onIntVehicleChange(vId) { const v=state.vehicles.find(x=>x.id===vId); if(v) document.getElementById('if-km').value=v.mileage; }
+function renderCategoryChipsHTML() { return state.categories.map(c=>`<span class="chip ${tempIntCats.includes(c.name)?'selected':''}" onclick="toggleIntCat('${esc(c.name).replace(/'/g,"\\'")}')">${esc(c.name)}</span>`).join(''); }
+function toggleIntCat(n) { tempIntCats = tempIntCats.includes(n) ? tempIntCats.filter(x=>x!==n) : [...tempIntCats, n]; document.getElementById('if-cats-wrap').innerHTML = renderCategoryChipsHTML(); }
+async function quickAddCategoryInForm() {
+  const n = prompt('Nom de la nouvelle catégorie :'); if (!n || !n.trim()) return; const clean = n.trim();
+  if (!state.categories.some(c=>c.name.toLowerCase()===clean.toLowerCase())) { await dbPut('categories',{id:'cat-'+uid(),name:clean,isDefault:false}); await loadState(); }
+  if (!tempIntCats.includes(clean)) tempIntCats.push(clean);
+  document.getElementById('if-cats-wrap').innerHTML = renderCategoryChipsHTML();
+}
+function renderTempAttachmentsHTML() {
+  return tempIntAttachments.map((a,i)=>`<div class="attach-item" onclick="openAttachmentLightboxByData(${i})">${a.type==='pdf'?`<div style="text-align:center;padding:6px;font-size:11px;"><strong>PDF</strong><br>${esc((a.name||'facture.pdf').slice(0,14))}</div>`:`<img src="${a.data}"/>`}<button type="button" class="attach-del" onclick="event.stopPropagation();removeTempAttachment(${i})">×</button></div>`).join('');
+}
+async function handleIntFiles(inp, kind) {
+  const files = Array.from(inp.files||[]); inp.value = '';
+  for (const f of files) {
+    if (kind==='pdf'||f.type==='application/pdf') tempIntAttachments.push({id:'att-'+uid(),type:'pdf',name:f.name,data:await readFileAsDataURL(f)});
+    else tempIntAttachments.push({id:'att-'+uid(),type:'image',name:f.name,data:await compressImageFile(f,1600,0.8)});
+  }
+  document.getElementById('if-attach-grid').innerHTML = renderTempAttachmentsHTML();
+}
+function removeTempAttachment(i) { const r=tempIntAttachments.splice(i,1)[0]; if(r?.interventionId) deletedAttachmentIds.push(r.id); document.getElementById('if-attach-grid').innerHTML=renderTempAttachmentsHTML(); }
+
+async function saveInterventionForm(e, editId) {
+  e.preventDefault(); if (!tempIntCats.length) { alert('Sélectionnez au moins une catégorie.'); return; }
+  const ex = editId ? state.interventions.find(x=>x.id===editId) : null;
+  const vId = document.getElementById('if-veh').value, date = document.getElementById('if-date').value, km = Number(document.getElementById('if-km').value||0);
+  const it = {
+    id: editId||'int-'+uid(), vehicleId: vId, date, km, categories: [...tempIntCats],
+    description: document.getElementById('if-desc').value.trim(), totalAmount: Number(document.getElementById('if-total').value||0),
+    performer: document.getElementById('if-perf').value, garage: document.getElementById('if-garage').value.trim(),
+    partsPrice: document.getElementById('if-parts').value!==''?Number(document.getElementById('if-parts').value):'',
+    laborPrice: document.getElementById('if-labor').value!==''?Number(document.getElementById('if-labor').value):'',
+    comments: document.getElementById('if-comments').value.trim(), isDemo: ex?!!ex.isDemo:false, createdAt: ex?ex.createdAt:Date.now()
+  };
+  await dbPut('interventions', it);
+  for (const dId of deletedAttachmentIds) await dbDelete('attachments', dId);
+  for (const a of tempIntAttachments) await dbPut('attachments', { ...a, interventionId: it.id, vehicleId: vId });
+  const v = state.vehicles.find(x=>x.id===vId);
+  if (v && km > Number(v.mileage||0)) { v.mileage = km; await dbPut('vehicles', v); await dbPut('mileages', { id: 'mil-'+uid(), vehicleId: vId, date, km }); }
+  await loadState(); closeModal(); showToast('Intervention enregistrée.');
+  const match = state.reminders.filter(r => r.vehicleId===vId && (r.id===linkedReminderId || (r.categories||[]).some(c=>it.categories.includes(c))));
+  if (match.length) openSyncRemindersModal(match, it); else render();
+}
+
+function openSyncRemindersModal(rems, it) {
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Mettre à jour vos rappels ?</h3><button class="btn btn-sm" onclick="closeModal();render();">Ignorer</button></div>
+    <p class="muted" style="margin-top:0;">Réinitialiser les rappels cochés au <strong>${formatDateFR(it.date)}</strong> (${fmtKm(it.km)}) :</p>
+    <div style="margin-bottom:14px;">${rems.map(r=>`<label class="card row-between" style="cursor:pointer;"><span><strong>${esc(r.name)}</strong></span><input type="checkbox" class="sync-rem-cb" value="${r.id}" checked style="width:20px;height:20px;"></label>`).join('')}</div>
+    <button class="btn btn-primary btn-block" onclick="applySyncReminders('${it.date}',${it.km})">Mettre à jour</button>
+  `);
+}
+async function applySyncReminders(date, km) {
+  for (const id of Array.from(document.querySelectorAll('.sync-rem-cb:checked')).map(c=>c.value)) {
+    const r = state.reminders.find(x=>x.id===id); if (!r) continue;
+    r.lastDate = date; r.lastKm = km;
+    r.nextDate = r.intervalMonths ? addMonthsISO(date, r.intervalMonths) : '';
+    r.nextKm = r.intervalKm ? (km + Number(r.intervalKm)) : '';
+    await dbPut('reminders', r);
+  }
+  await loadState(); closeModal(); checkAndSendNotifications(); showToast('Rappels mis à jour.'); render();
+}
+
+function openInterventionDetail(id) {
+  const it = state.interventions.find(x=>x.id===id); if (!it) return;
+  const v = state.vehicles.find(x=>x.id===it.vehicleId), atts = state.attachments.filter(a=>a.interventionId===id);
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Détail de l'intervention</h3><button class="btn btn-sm" onclick="closeModal()">Fermer</button></div>
+    <div class="row-between" style="margin-bottom:8px;"><strong style="font-size:17px;">${formatDateFR(it.date)} • ${fmtKm(it.km)}</strong><strong style="font-size:20px;color:var(--accent);">${fmtMoney(it.totalAmount)}</strong></div>
+    <div class="muted" style="margin-bottom:10px;">${v?esc(v.nickname):'—'} • ${it.performer==='self'?'Moi-même':'Garage : '+esc(it.garage||'Professionnel')}</div>
+    <div class="row-wrap" style="margin-bottom:10px;">${(it.categories||[]).map(c=>`<span class="badge badge-blue">${esc(c)}</span>`).join('')}</div>
+    ${it.description?`<p style="margin:6px 0;"><strong>Description :</strong> ${esc(it.description)}</p>`:''}
+    ${(it.partsPrice!==''||it.laborPrice!=='')?`<p class="muted" style="margin:6px 0;">Pièces : ${it.partsPrice!==''?fmtMoney(it.partsPrice):'—'} • Main-d'œuvre : ${it.laborPrice!==''?fmtMoney(it.laborPrice):'—'}</p>`:''}
+    ${it.comments?`<p class="muted" style="margin:6px 0;white-space:pre-line;">Notes : ${esc(it.comments)}</p>`:''}
+    <div class="divider"></div><strong>Justificatifs (${atts.length})</strong>
+    ${atts.length?`<div class="attach-grid" style="margin-bottom:14px;">${atts.map(a=>`<div class="attach-item" onclick="openAttachmentLightboxById('${a.id}')">${a.type==='pdf'?`<div style="text-align:center;padding:6px;font-size:11px;"><strong>PDF</strong><br>${esc((a.name||'facture.pdf').slice(0,14))}</div>`:`<img src="${a.data}"/>`}</div>`).join('')}</div>`:'<p class="muted">Aucun justificatif.</p>'}
+    <div class="row-wrap" style="margin-top:12px;"><button class="btn btn-primary" style="flex:1" onclick="openInterventionModal('${it.id}')">Modifier</button><button class="btn btn-danger" style="flex:1" onclick="deleteInterventionConfirm('${it.id}')">Supprimer</button></div>
+  `);
+}
+async function deleteInterventionConfirm(id) {
+  if (!confirm('Supprimer définitivement cette intervention ?')) return;
+  await dbDelete('interventions', id);
+  for (const a of state.attachments.filter(x=>x.interventionId===id)) await dbDelete('attachments', a.id);
+  await loadState(); closeModal(); showToast('Supprimée.'); render();
+}
+
+let tempRemCats = [];
+function openReminderModal(remId=null, preVId=null) {
+  const act = state.vehicles.filter(v=>!v.archived); if (!act.length && !remId) { showToast('Ajoutez d’abord un véhicule.'); return; }
+  const r = remId ? state.reminders.find(x=>x.id===remId) : null;
+  const v = state.vehicles.find(x=>x.id===(r?r.vehicleId:(preVId||state.selectedVehicleId||act[0].id))) || act[0];
+  tempRemCats = r ? [...(r.categories||[])] : [];
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">${r?'Modifier le rappel':'Nouveau rappel'}</h3><button class="btn btn-sm" onclick="closeModal()">Fermer</button></div>
+    <form onsubmit="saveReminderForm(event,'${r?r.id:''}')">
+      <div class="form-group"><label class="form-label">Véhicule</label><select id="rf-veh" class="form-control">${state.vehicles.map(x=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>${esc(x.nickname)}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Nom de l'entretien *</label><input id="rf-name" class="form-control" required value="${esc(r?.name||'')}"></div>
+      <div class="form-group"><label class="form-label">Déclenchement</label><select id="rf-mode" class="form-control" onchange="recalcRemFields()"><option value="both" ${(!r||r.mode==='both')?'selected':''}>Date ET kilométrage (1ère échéance)</option><option value="date" ${r?.mode==='date'?'selected':''}>Date uniquement</option><option value="km" ${r?.mode==='km'?'selected':''}>Kilométrage uniquement</option></select></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Dernier entretien (date)</label><input id="rf-ldate" type="date" class="form-control" value="${r?(r.lastDate||''):todayISO()}" onchange="recalcRemFields()"></div><div class="form-group"><label class="form-label">Dernier entretien (km)</label><input id="rf-lkm" type="number" class="form-control" value="${r?(r.lastKm??''):v.mileage}" oninput="recalcRemFields()"></div></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Intervalle (mois)</label><input id="rf-months" type="number" min="1" class="form-control" value="${r?(r.intervalMonths??''):12}" oninput="recalcRemFields()"></div><div class="form-group"><label class="form-label">Intervalle (km)</label><input id="rf-ikm" type="number" min="100" class="form-control" value="${r?(r.intervalKm??''):15000}" oninput="recalcRemFields()"></div></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Prochaine échéance (date)</label><input id="rf-ndate" type="date" class="form-control" value="${r?.nextDate||''}"></div><div class="form-group"><label class="form-label">Prochaine échéance (km)</label><input id="rf-nkm" type="number" class="form-control" value="${r?.nextKm??''}"></div></div>
+      <div class="form-row-2"><div class="form-group"><label class="form-label">Alerte anticipée (jours)</label><input id="rf-adays" type="number" min="1" class="form-control" value="${r?.alertDays??30}"></div><div class="form-group"><label class="form-label">Alerte anticipée (km)</label><input id="rf-akm" type="number" min="100" class="form-control" value="${r?.alertKm??1000}"></div></div>
+      <div class="form-group"><label class="form-label">Catégories associées</label><div class="chips-wrap">${state.categories.map(c=>`<span class="chip ${tempRemCats.includes(c.name)?'selected':''}" onclick="toggleRemCat('${esc(c.name).replace(/'/g,"\\'")}',this)">${esc(c.name)}</span>`).join('')}</div></div>
+      <button type="submit" class="btn btn-primary btn-block">Enregistrer le rappel</button>
+    </form>
+  `);
+  if (!r) recalcRemFields();
+}
+function toggleRemCat(n, el) { if (tempRemCats.includes(n)) { tempRemCats=tempRemCats.filter(x=>x!==n); el.classList.remove('selected'); } else { tempRemCats.push(n); el.classList.add('selected'); } }
+function recalcRemFields() {
+  const mode=document.getElementById('rf-mode').value, ld=document.getElementById('rf-ldate').value, lkm=Number(document.getElementById('rf-lkm').value||0), m=Number(document.getElementById('rf-months').value||0), ikm=Number(document.getElementById('rf-ikm').value||0);
+  if (mode!=='km' && ld && m>0) document.getElementById('rf-ndate').value = addMonthsISO(ld, m);
+  if (mode!=='date' && ikm>0) document.getElementById('rf-nkm').value = lkm + ikm;
+}
+async function saveReminderForm(e, editId) {
+  e.preventDefault(); const ex = editId ? state.reminders.find(x=>x.id===editId) : null;
+  await dbPut('reminders', {
+    id: editId||'rem-'+uid(), vehicleId: document.getElementById('rf-veh').value, name: document.getElementById('rf-name').value.trim(),
+    mode: document.getElementById('rf-mode').value, lastDate: document.getElementById('rf-ldate').value,
+    lastKm: document.getElementById('rf-lkm').value!==''?Number(document.getElementById('rf-lkm').value):0,
+    intervalMonths: document.getElementById('rf-months').value?Number(document.getElementById('rf-months').value):null,
+    intervalKm: document.getElementById('rf-ikm').value?Number(document.getElementById('rf-ikm').value):null,
+    nextDate: document.getElementById('rf-ndate').value, nextKm: document.getElementById('rf-nkm').value!==''?Number(document.getElementById('rf-nkm').value):'',
+    alertDays: Number(document.getElementById('rf-adays').value||30), alertKm: Number(document.getElementById('rf-akm').value||1000),
+    categories: [...tempRemCats], notify30:true, notify7:true, notify0:true, notifyKm:true, isDemo: ex?!!ex.isDemo:false
+  });
+  await loadState(); closeModal(); checkAndSendNotifications(); showToast('Rappel enregistré.'); render();
+}
+async function deleteReminderConfirm(id) { if (!confirm('Supprimer ce rappel ?')) return; await dbDelete('reminders', id); await loadState(); showToast('Supprimé.'); render(); }
+
+let lbScale = 1, lbX = 0, lbY = 0, lbDragging = false, lbSX = 0, lbSY = 0;
+function openAttachmentLightboxById(id) { const a=state.attachments.find(x=>x.id===id); if(a) showLightbox(a); }
+function openAttachmentLightboxByData(i) { const a=tempIntAttachments[i]; if(a) showLightbox(a); }
+function showLightbox(att) {
+  document.getElementById('lightbox-title').textContent = att.name || 'Justificatif';
+  const stage = document.getElementById('lightbox-stage'), btns = ['lb-zoom-out','lb-zoom-reset','lb-zoom-in'];
+  if (att.type==='pdf') {
+    btns.forEach(id=>document.getElementById(id).style.display='none');
+    stage.innerHTML = `<div style="padding:20px;width:100%;height:100%;display:flex;flex-direction:column;gap:12px;align-items:center;"><iframe src="${att.data}" style="width:100%;flex:1;border:none;background:#fff;border-radius:8px;"></iframe><a href="${att.data}" download="${esc(att.name||'facture.pdf')}" class="btn btn-primary">Télécharger / Ouvrir PDF</a></div>`;
+  } else {
+    btns.forEach(id=>document.getElementById(id).style.display='inline-flex'); lbReset();
+    stage.innerHTML = `<img id="lb-img" src="${att.data}"/>`;
+    stage.onpointerdown = e => { if(lbScale<=1)return; lbDragging=true; lbSX=e.clientX-lbX; lbSY=e.clientY-lbY; stage.setPointerCapture(e.pointerId); };
+    stage.onpointermove = e => { if(!lbDragging)return; lbX=e.clientX-lbSX; lbY=e.clientY-lbSY; updateLbTransform(); };
+    stage.onpointerup = () => { lbDragging=false; };
+    stage.ondblclick = () => { lbScale>1?lbReset():lbZoom(1.5); };
+  }
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); document.getElementById('lightbox-stage').innerHTML=''; }
+function updateLbTransform() { const img=document.getElementById('lb-img'); if(img) img.style.transform=`translate(${lbX}px,${lbY}px) scale(${lbScale})`; }
+function lbZoom(d) { lbScale=Math.max(1,Math.min(5,lbScale+d)); if(lbScale===1){lbX=0;lbY=0;} updateLbTransform(); }
+function lbReset() { lbScale=1; lbX=0; lbY=0; updateLbTransform(); }
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); deferredInstallPrompt = e;
+  const btn = document.getElementById('btn-install-pwa'); btn.style.display = 'grid';
+  btn.onclick = async () => { if(!deferredInstallPrompt)return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt=null; btn.style.display='none'; };
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+(async function init() {
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+    await loadState(); render(); checkAndSendNotifications();
+  } catch (err) { document.getElementById('app-main').innerHTML = `<div class="card">Erreur stockage local : ${esc(err.message)}</div>`; }
+})();
+</script>
+</body>
+</html>
