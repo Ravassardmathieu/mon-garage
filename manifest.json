@@ -1,0 +1,20 @@
+{
+  "name": "Mon Garage — Suivi & Entretien",
+  "short_name": "Mon Garage",
+  "description": "Gestion et suivi personnel de l'entretien de vos véhicules, hors connexion.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
